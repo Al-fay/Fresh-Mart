@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+    --color-on-surface-variant: #3f493f;
+    --color-error-container: #ffdad6;
+    --color-background: #f8f9ff;
+    --color-on-error: #ffffff;
+    --color-on-primary: #ffffff;
+    --color-on-tertiary-container: #4e3e00;
+    --color-on-primary-fixed: #00210a;
+    --color-on-secondary: #ffffff;
+    --color-on-secondary-fixed: #00210d;
+    --color-surface-dim: #d0dbed;
+    --color-on-secondary-fixed-variant: #12512c;
+    --color-inverse-on-surface: #eaf1ff;
+    --color-error: #ba1a1a;
+    --color-on-tertiary: #ffffff;
+    --color-on-tertiary-fixed-variant: #574500;
+    --color-surface-tint: #006d30;
+    --color-outline-variant: #becabc;
+    --color-primary-container: #15803d;
+    --color-outline: #6f7a6e;
+    --color-secondary-container: #b1f2be;
+    --color-tertiary: #735c00;
+    --color-on-primary-fixed-variant: #005323;
+    --color-on-background: #121c2a;
+    --color-on-surface: #121c2a;
+    --color-surface-container-low: #eff4ff;
+    --color-on-tertiary-fixed: #231b00;
+    --color-tertiary-fixed: #ffe083;
+    --color-surface: #f8f9ff;
+    --color-secondary: #2e6a41;
+    --color-surface-container: #e6eeff;
+    --color-inverse-surface: #27313f;
+    --color-on-error-container: #93000a;
+    --color-surface-container-highest: #d9e3f6;
+    --color-surface-container-lowest: #ffffff;
+    --color-surface-variant: #d9e3f6;
+    --color-surface-container-high: #dee9fc;
+    --color-primary-fixed-dim: #79db8d;
+    --color-on-primary-container: #d3ffd5;
+    --color-primary-fixed: #95f8a7;
+    --color-inverse-primary: #79db8d;
+    --color-tertiary-fixed-dim: #eec200;
+    --color-primary: #00652c;
+    --color-on-secondary-container: #347047;
+    --color-secondary-fixed-dim: #96d5a3;
+    --color-secondary-fixed: #b1f2be;
+    --color-surface-bright: #f8f9ff;
+    --color-tertiary-container: #cea700;
+
+    --spacing-margin-lg: 3rem;
+    --spacing-margin-md: 2rem;
+    --spacing-margin: 1rem;
+    --spacing-gutter: 1rem;
+    --spacing-gutter-md: 1.5rem;
+    --spacing-space-xs: 0.25rem;
+    --spacing-space-sm: 0.5rem;
+    --spacing-space-md: 1rem;
+    --spacing-space-lg: 1.5rem;
+    --spacing-space-xl: 2rem;
+
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+    --animate-marquee: testimonial-scroll 40s linear infinite;
+
+    @keyframes testimonial-scroll {
+        from {
+            transform: translateX(0);
+        }
+
+        to {
+            transform: translateX(-50%);
+        }
+    }
+}
+
+@layer base {
+
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+        overscroll-behavior: none;
+        scroll-behavior: smooth;
+    }
+
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
