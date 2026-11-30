@@ -1,4 +1,3 @@
-
 FROM node:24-alpine AS frontend
 
 WORKDIR /app
@@ -42,7 +41,10 @@ RUN composer install \
     --no-dev \
     --optimize-autoloader \
     --no-interaction \
-    --prefer-dist
+    --prefer-dist \
+    && php artisan config:clear \
+    && php artisan route:clear \
+    && php artisan view:clear
 
 # Konfigurasi Apache menggunakan port Render
 ENV PORT=10000
