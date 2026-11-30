@@ -16,7 +16,22 @@ import { Branch, CategoryId, Language, PageId, Product } from "./../types";
 const BRANCH_STORAGE_KEY = "freshmart_branch_v1";
 
 export default function App() {
-    const [currentPage, setCurrentPage] = useState<PageId>("home");
+    const getPageFromPath = (): PageId => {
+        const path = window.location.pathname.replace(/\/$/, "");
+
+        const routes: Record<string, PageId> = {
+            "/": "home",
+            "/tentang-kami": "tentang-kami",
+            "/produk-kategori": "produk-kategori",
+            "/lokasi-toko": "lokasi-toko",
+            "/karier": "karier",
+            "/kontak": "kontak",
+        };
+
+        return routes[path] || "home";
+    };
+
+    const [currentPage, setCurrentPage] = useState<PageId>(getPageFromPath);
     const [selectedCategory, setSelectedCategory] = useState<CategoryId>("all");
     const [language, setLanguage] = useState<Language>("id");
 
@@ -44,6 +59,19 @@ export default function App() {
     }, [activeBranch]);
 
     useEffect(() => {
+        const handlePopState = () => {
+            setCurrentPage(getPageFromPath());
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.addEventListener("popstate", handlePopState);
+
+        return () => {
+            window.removeEventListener("popstate", handlePopState);
+        };
+    }, []);
+
+    useEffect(() => {
         if (!toastMessage) return;
         const id = window.setTimeout(() => setToastMessage(null), 3200);
         return () => window.clearTimeout(id);
@@ -62,6 +90,18 @@ export default function App() {
         ) {
             setSelectedCategory("all");
         }
+
+        const routes: Record<PageId, string> = {
+            home: "/",
+            "tentang-kami": "/tentang-kami",
+            "produk-kategori": "/produk-kategori",
+            "lokasi-toko": "/lokasi-toko",
+            karier: "/karier",
+            kontak: "/kontak",
+        };
+
+        window.history.pushState({}, "", routes[page]);
+
         setCurrentPage(page);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };

@@ -8,3 +8,9 @@ Route::get('/', function () {
         'user' => 'Developer'
     ]);
 });
+
+Route::get('/{any}', function () {
+    return Inertia::render('welcome', [
+        'user' => 'Developer'
+    ]);
+})->where('any', '.*');

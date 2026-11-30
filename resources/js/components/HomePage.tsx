@@ -34,6 +34,9 @@ import {
 import { AppIcon } from "./AppIcon";
 import { SafeImage } from "./SafeImage";
 import { Head } from "@inertiajs/react";
+import { useGsapScroll } from "../hooks/useGsapScroll";
+import gsap from "gsap";
+import { useEffect, useRef } from "react";
 
 interface HomePageProps {
     language: Language;
@@ -50,8 +53,84 @@ export function HomePage({
 }: HomePageProps) {
     const [activeShowcaseFilter, setActiveShowcaseFilter] =
         useState<ShowcaseFilter>("Semua");
+    const pageRef = useGsapScroll();
+    const heroRef = useRef<HTMLDivElement>(null);
 
     const t = COPY[language];
+
+    useEffect(() => {
+        const hero = heroRef.current;
+        if (!hero) return;
+
+        const ctx = gsap.context(() => {
+            const mm = gsap.matchMedia();
+
+            mm.add("(prefers-reduced-motion: no-preference)", () => {
+                const timeline = gsap.timeline({
+                    defaults: {
+                        ease: "power3.out",
+                    },
+                });
+
+                timeline
+                    .from(".hero-badge", {
+                        y: 20,
+                        opacity: 0,
+                        duration: 0.6,
+                    })
+                    .from(
+                        ".hero-title",
+                        {
+                            y: 40,
+                            opacity: 0,
+                            duration: 0.85,
+                        },
+                        "-=0.3",
+                    )
+                    .from(
+                        ".hero-description",
+                        {
+                            y: 25,
+                            opacity: 0,
+                            duration: 0.7,
+                        },
+                        "-=0.5",
+                    )
+                    .from(
+                        ".hero-actions",
+                        {
+                            y: 20,
+                            opacity: 0,
+                            duration: 0.65,
+                        },
+                        "-=0.4",
+                    )
+                    .from(
+                        ".hero-stats",
+                        {
+                            y: 25,
+                            opacity: 0,
+                            duration: 0.7,
+                        },
+                        "-=0.35",
+                    )
+                    .from(
+                        ".hero-visual",
+                        {
+                            x: 50,
+                            opacity: 0,
+                            scale: 0.96,
+                            duration: 1,
+                        },
+                        "-=0.9",
+                    );
+            });
+
+            return () => mm.revert();
+        }, hero);
+
+        return () => ctx.revert();
+    }, []);
 
     const filteredShowcaseProducts =
         activeShowcaseFilter === "Semua"
@@ -77,9 +156,12 @@ export function HomePage({
         <>
             <Head title="Home" />
 
-            <div className="flex flex-col w-full">
+            <div ref={pageRef} className="flex flex-col w-full">
                 {/* Hero Section */}
-                <section className="relative overflow-hidden pt-4 pb-12 lg:pb-16 bg-linear-to-b from-surface-container-low via-background to-background">
+                <section
+                    ref={heroRef}
+                    className="relative overflow-hidden pt-4 pb-12 lg:pb-16 bg-linear-to-b from-surface-container-low via-background to-background"
+                >
                     <div className="max-w-7xl mx-auto px-margin md:px-margin-md lg:px-margin-lg">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                             {/* Left Content */}
@@ -171,19 +253,21 @@ export function HomePage({
                             </div>
 
                             {/* Right Hero Visual */}
-                            <div className="lg:col-span-5 relative">
+                            <div className="lg:col-span-5 relative hero-visual">
                                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-surface-container-lowest group h-110">
-                                    <SafeImage
-                                        src={HERO_BANNER_URL}
-                                        alt="Lorong Sayur dan Buah Segar Swalayan FreshMart"
-                                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                                        fallbackIcon="storefront"
-                                        fallbackLabel="Lorong Sayur & Buah Segar FreshMart"
-                                    />
+                                    <div className="absolute inset-[-10%] gsap-parallax">
+                                        <SafeImage
+                                            src={HERO_BANNER_URL}
+                                            alt="Lorong Sayur dan Buah Segar Swalayan FreshMart"
+                                            className="w-full h-full object-cover object-center"
+                                            fallbackIcon="storefront"
+                                            fallbackLabel="Lorong Sayur & Buah Segar FreshMart"
+                                        />
+                                    </div>
                                     <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
                                     {/* Floating Badge: Jaminan Mutu */}
-                                    <div className="absolute top-4 left-4 bg-surface-container-lowest/90 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/60 shadow-lg flex items-center gap-2.5">
+                                    <div className="gsap-float absolute top-4 left-4 bg-surface-container-lowest/90 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/60 shadow-lg flex items-center gap-2.5">
                                         <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">
                                             <Leaf className="w-4.5 h-4.5" />
                                         </div>
@@ -228,7 +312,7 @@ export function HomePage({
                 </section>
 
                 {/* Kategori Belanja Unggulan (8 Store Departments) */}
-                <section className="py-12 bg-surface-container-lowest border-y border-outline-variant/30">
+                <section className="py-12 bg-surface-container-lowest border-y border-outline-variant/30 gsap-reveal">
                     <div className="max-w-7xl mx-auto px-margin md:px-margin-md lg:px-margin-lg">
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                             <div>
@@ -251,7 +335,7 @@ export function HomePage({
                             </button>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 gsap-stagger">
                             {CATEGORIES.map((cat) => (
                                 <button
                                     key={cat.id}
@@ -259,7 +343,7 @@ export function HomePage({
                                     onClick={() =>
                                         onNavigate("produk-kategori", cat.id)
                                     }
-                                    className="group flex flex-col items-center text-center p-3.5 rounded-2xl bg-surface-container-low hover:bg-secondary-container/40 border border-outline-variant/20 hover:border-primary/40 transition-all shadow-sm hover:shadow-md cursor-pointer"
+                                    className="gsap-card group flex flex-col items-center text-center p-3.5 rounded-2xl bg-surface-container-low hover:bg-secondary-container/40 border border-outline-variant/20 hover:border-primary/40 transition-all shadow-sm hover:shadow-md cursor-pointer"
                                 >
                                     <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-on-primary flex items-center justify-center transition-colors mb-2.5">
                                         <AppIcon
