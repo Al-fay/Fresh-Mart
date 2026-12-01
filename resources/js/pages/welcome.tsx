@@ -10,12 +10,16 @@ import { HomePage } from "./../components/HomePage";
 import { ProductModal } from "./../components/ProductModal";
 import { StoresPage } from "./../components/StoresPage";
 import { WhatsAppModal } from "./../components/WhatsAppModal";
-import { BRANCHES } from "./../data/freshmartData";
 import { Branch, CategoryId, Language, PageId, Product } from "./../types";
 
 const BRANCH_STORAGE_KEY = "freshmart_branch_v1";
 
-export default function App() {
+type AppProps = {
+    branches: Branch[];
+    branchesCount: number;
+};
+
+export default function App({ branches, branchesCount }: AppProps) {
     const getPageFromPath = (): PageId => {
         const path = window.location.pathname.replace(/\/$/, "");
 
@@ -35,14 +39,17 @@ export default function App() {
     const [selectedCategory, setSelectedCategory] = useState<CategoryId>("all");
     const [language, setLanguage] = useState<Language>("id");
 
-    const [activeBranch, setActiveBranch] = useState<Branch>(() => {
+    // Gerai aktif disimpan sebagai ID di localStorage, objeknya diambil dari data database
+    const [activeBranchId, setActiveBranchId] = useState<string | null>(() => {
         try {
-            const savedId = localStorage.getItem(BRANCH_STORAGE_KEY);
-            return BRANCHES.find((b) => b.id === savedId) || BRANCHES[0];
+            return localStorage.getItem(BRANCH_STORAGE_KEY);
         } catch {
-            return BRANCHES[0];
+            return null;
         }
     });
+
+    const activeBranch: Branch =
+        branches.find((b) => b.id === activeBranchId) ?? branches[0];
 
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(
@@ -51,12 +58,13 @@ export default function App() {
     const [toastMessage, setToastMessage] = useState<string | null>(null);
 
     useEffect(() => {
+        if (!activeBranchId) return;
         try {
-            localStorage.setItem(BRANCH_STORAGE_KEY, activeBranch.id);
+            localStorage.setItem(BRANCH_STORAGE_KEY, activeBranchId);
         } catch {
             // Ignore storage quota errors
         }
-    }, [activeBranch]);
+    }, [activeBranchId]);
 
     useEffect(() => {
         const handlePopState = () => {
@@ -107,9 +115,18 @@ export default function App() {
     };
 
     const handleSelectBranch = (branch: Branch) => {
-        setActiveBranch(branch);
+        setActiveBranchId(branch.id);
         showToast(`Gerai pilihan diubah ke ${branch.name}`);
     };
+
+    // Belum ada cabang di database: hindari error karena komponen butuh satu cabang aktif
+    if (!activeBranch) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-background text-on-surface text-sm">
+                Data gerai belum tersedia.
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen flex flex-col bg-background text-on-surface">
@@ -153,6 +170,7 @@ export default function App() {
                         language={language}
                         onNavigate={handleNavigate}
                         onNotify={showToast}
+                        branchesCount={branchesCount}
                     />
                 )}
 

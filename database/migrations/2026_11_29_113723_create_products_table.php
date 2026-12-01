@@ -23,9 +23,7 @@ return new class extends Migration {
             $table->text('image_url')->nullable();
             $table->string('fallback_icon', 50);
             $table->boolean('is_featured_highlight')->default(false);
-            $table->json('tags')->nullable();           // ["Favorit Keluarga", "Organik Lokal", "Pilihan Ibu Bijak"]
             $table->string('unit_label');
-            $table->json('certifications')->nullable(); // ["Halal MUI", "BPOM RI", ...]
             $table->timestamps();
 
             $table->foreign('category_id')

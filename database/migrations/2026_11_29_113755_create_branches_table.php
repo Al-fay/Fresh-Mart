@@ -18,7 +18,6 @@ return new class extends Migration {
             $table->string('service_area');
             $table->decimal('rating', 2, 1)->default(0);
             $table->unsignedInteger('review_count')->default(0);
-            $table->json('facilities')->nullable();
             $table->boolean('is_flagship')->default(false);
             $table->timestamps();
 

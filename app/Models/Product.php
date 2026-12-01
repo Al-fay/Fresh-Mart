@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Table('products', key: 'id', keyType: 'string', incrementing: false)]
 #[Fillable([
@@ -28,9 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'image_url',
     'fallback_icon',
     'is_featured_highlight',
-    'tags',
     'unit_label',
-    'certifications',
 ])]
 class Product extends Model
 {
@@ -50,8 +51,6 @@ class Product extends Model
         return [
             'rating' => 'decimal:1',
             'is_featured_highlight' => 'boolean',
-            'tags' => 'array',
-            'certifications' => 'array',
         ];
     }
 
@@ -74,9 +73,36 @@ class Product extends Model
         }
     }
 
-    #[Scope]
-    protected function withTag(Builder $query, string $tag): void
+    public function tags(): BelongsToMany
     {
-        $query->whereJsonContains('tags', $tag);
+        return $this->belongsToMany(Tag::class);
+    }
+
+    public function certifications(): BelongsToMany
+    {
+        return $this->belongsToMany(Certification::class);
+    }
+
+    #[Scope]
+    protected function withTag(Builder $query, string $slug): void
+    {
+        $query->whereHas('tags', fn(Builder $q) => $q->where('slug', $slug));
+    }
+
+    protected $appends = ['image_src'];
+
+    protected function imageSrc(): Attribute
+    {
+        return Attribute::get(function () {
+            $path = $this->image_url;
+
+            if (blank($path)) {
+                return null;
+            }
+
+            return Str::startsWith($path, ['http://', 'https://'])
+                ? $path
+                : Storage::disk('public')->url($path);
+        });
     }
 }

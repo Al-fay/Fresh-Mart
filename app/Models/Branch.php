@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Table('branches', key: 'id', keyType: 'string', incrementing: false)]
 #[Fillable([
@@ -20,7 +21,6 @@ use Illuminate\Database\Eloquent\Model;
     'service_area',
     'rating',
     'review_count',
-    'facilities',
     'is_flagship',
 ])]
 class Branch extends Model
@@ -30,9 +30,13 @@ class Branch extends Model
         return [
             'rating' => 'decimal:1',
             'review_count' => 'integer',
-            'facilities' => 'array',
             'is_flagship' => 'boolean',
         ];
+    }
+
+    public function facilities(): BelongsToMany
+    {
+        return $this->belongsToMany(Facility::class);
     }
 
     #[Scope]

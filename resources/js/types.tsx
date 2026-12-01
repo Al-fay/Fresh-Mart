@@ -1,3 +1,18 @@
+export interface Testimonial {
+    quote: string;
+    initials: string;
+    name: string;
+    role: string;
+}
+
+export interface CertificationItem {
+    id: number;
+    slug: string;
+    nameId: string;
+    nameEn: string;
+    productsCount: number;
+}
+
 export type PageId =
     | "home"
     | "tentang-kami"
