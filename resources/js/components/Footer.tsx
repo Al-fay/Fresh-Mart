@@ -161,21 +161,31 @@ export function Footer({ onNavigate, language, onNotify }: FooterProps) {
     };
 
     const scrollTop = () => {
+        const html = document.documentElement;
+
         if (reduceMotion()) {
-            window.scrollTo({ top: 0 });
+            html.style.scrollBehavior = "auto";
+            window.scrollTo(0, 0);
+            html.style.scrollBehavior = "";
             return;
         }
+
+        html.style.scrollBehavior = "auto";
+        const restore = () => {
+            html.style.scrollBehavior = "";
+        };
+
         gsap.to(window, {
             scrollTo: { y: 0, autoKill: true },
             duration: 0.9,
             ease: "power3.inOut",
+            overwrite: true,
+            onComplete: restore,
+            onInterrupt: restore,
         });
     };
 
-    const goHome = () => {
-        onNavigate("home");
-        scrollTop();
-    };
+    const goHome = () => onNavigate("home");
 
     const goStandards = () => {
         onNavigate("home");

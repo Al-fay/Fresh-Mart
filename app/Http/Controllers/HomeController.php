@@ -43,14 +43,14 @@ class HomeController extends Controller
             ->orderBy('name_id')
             ->get();
 
-        $branchesCount = Branch::count();
-
         $branches = Branch::query()
             ->with(['facilities' => fn($query) => $query->where('is_active', true)])
             ->orderByDesc('is_flagship')
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
+
+        $branchesCount = $branches->count();
 
         $jobOpenings = JobOpening::query()
             ->where('is_active', true)

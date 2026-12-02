@@ -685,6 +685,8 @@ export const testimonials = [
     },
 ];
 
+export const FOUNDED_YEAR = 2004;
+
 export const COPY = {
     id: {
         topInfoBanner:
@@ -700,7 +702,7 @@ export const COPY = {
             contact: "Kontak",
         },
         navCta: "Lokasi Gerai",
-        heroBadge: "Sejak 2004 • Pilihan Segar Keluarga Indonesia",
+        heroBadge: `Sejak ${FOUNDED_YEAR} • Pilihan Segar Keluarga Indonesia`,
         heroTitlePrefix: "Pilihan Segar Keluarga",
         heroTitleAccent: "Indonesia",
         heroDesc:
@@ -736,7 +738,7 @@ export const COPY = {
             contact: "Contact",
         },
         navCta: "Find a Store",
-        heroBadge: "Since 2004 • Trusted Indonesian Family Supermarket",
+        heroBadge: `Since ${FOUNDED_YEAR} • Trusted Indonesian Family Supermarket`,
         heroTitlePrefix: "Indonesia's Fresh Family",
         heroTitleAccent: "Market",
         heroDesc:

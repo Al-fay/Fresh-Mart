@@ -1,5 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { AboutPage } from "./../components/AboutPage";
 import { CareersPage } from "./../components/CareersPage";
 import { CatalogPage } from "./../components/CatalogPage";
@@ -17,6 +17,16 @@ const BRANCH_STORAGE_KEY = "freshmart_branch_v1";
 type AppProps = {
     branches: Branch[];
     branchesCount: number;
+};
+
+const scrollToTopInstant = () => {
+    const html = document.documentElement;
+    const prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = "auto";
+    window.scrollTo(0, 0);
+    html.scrollTop = 0;
+    document.body.scrollTop = 0;
+    html.style.scrollBehavior = prev;
 };
 
 export default function App({ branches, branchesCount }: AppProps) {
@@ -57,6 +67,16 @@ export default function App({ branches, branchesCount }: AppProps) {
     );
     const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+    useLayoutEffect(() => {
+        if ("scrollRestoration" in window.history) {
+            window.history.scrollRestoration = "manual";
+        }
+    }, []);
+
+    useLayoutEffect(() => {
+        scrollToTopInstant();
+    }, [currentPage]);
+
     useEffect(() => {
         if (!activeBranchId) return;
         try {
@@ -69,7 +89,7 @@ export default function App({ branches, branchesCount }: AppProps) {
     useEffect(() => {
         const handlePopState = () => {
             setCurrentPage(getPageFromPath());
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            // window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
         window.addEventListener("popstate", handlePopState);
@@ -111,7 +131,7 @@ export default function App({ branches, branchesCount }: AppProps) {
         window.history.pushState({}, "", routes[page]);
 
         setCurrentPage(page);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        // window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     const handleSelectBranch = (branch: Branch) => {
@@ -119,7 +139,6 @@ export default function App({ branches, branchesCount }: AppProps) {
         showToast(`Gerai pilihan diubah ke ${branch.name}`);
     };
 
-    // Belum ada cabang di database: hindari error karena komponen butuh satu cabang aktif
     if (!activeBranch) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-background text-on-surface text-sm">

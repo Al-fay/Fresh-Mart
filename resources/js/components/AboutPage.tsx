@@ -33,17 +33,18 @@ if (typeof window !== "undefined") {
     gsap.registerPlugin(useGSAP, ScrollTrigger);
 }
 
+// {count} akan diganti dengan jumlah cabang dari database
 const copy = {
     id: {
         badge: "Profil Perusahaan • Sejak 2004",
-        story: "Berawal dari sebuah toko bahan pangan keluarga di Sleman, Yogyakarta pada tahun 2004, FreshMart tumbuh menjadi jaringan swalayan modern dengan 15+ cabang di Yogyakarta dan Jawa Tengah. Kami memadukan standar rantai dingin higienis, sertifikasi Halal MUI & BPOM, serta kemitraan langsung dengan 500+ petani dan pelaku UMKM lokal.",
+        story: "Berawal dari sebuah toko bahan pangan keluarga di Sleman, Yogyakarta pada tahun 2004, FreshMart tumbuh menjadi jaringan swalayan modern dengan {count} cabang di Yogyakarta dan Jawa Tengah. Kami memadukan standar rantai dingin higienis, sertifikasi Halal MUI & BPOM, serta kemitraan langsung dengan 500+ petani dan pelaku UMKM lokal.",
         imgAlt: "Suasana Gerai FreshMart Swalayan",
         cert: "Tersertifikasi Halal MUI & BPOM",
         stats: [
-            { value: "2004", label: "Tahun Berdiri" },
-            { value: 15, label: "Cabang Aktif" },
-            { value: 500, label: "Petani & UMKM" },
-            { value: "04.00", label: "Jam Panen Subuh" },
+            { key: "founded", value: "2004", label: "Tahun Berdiri" },
+            { key: "branches", value: 0, label: "Cabang Aktif" },
+            { key: "partners", value: 500, label: "Petani & UMKM" },
+            { key: "harvest", value: "04.00", label: "Jam Panen Subuh" },
         ],
         qualityBadge: "Tata Kelola Mutu",
         qualityTitle: "Dari Lereng Merapi ke Meja Makan dalam 6 Jam",
@@ -67,13 +68,13 @@ const copy = {
         partnerBadge: "Gerakan Petani Berdaya",
         partnerTitle: "Bermitra sebagai Pemasok Tani atau UMKM Lokal",
         partnerDesc:
-            "FreshMart membuka pintu selebar-lebarnya bagi kelompok tani, peternak, nelayan, dan pelaku UMKM pangan olahan di DIY & Jawa Tengah dengan sistem pembayaran tunai cepat serta pendampingan sertifikasi BPOM & Halal MUI.",
+            "FreshMart membuka kemitraan bagi kelompok tani, peternak, nelayan, dan UMKM olahan pangan di DIY & Jawa Tengah dengan pembayaran tunai cepat serta pendampingan sertifikasi BPOM & Halal MUI. Produk mitra berpeluang masuk ke {count} cabang FreshMart.",
         benefits: [
             "Pembelian langsung tanpa perantara tengkulak dengan kontrak harga adil",
             "Pelatihan pengemasan higienis dan pencatatan standar retail modern",
-            "Akses distribusi langsung ke 15+ gerai swalayan FreshMart",
+            "Akses distribusi langsung ke {count} gerai swalayan FreshMart",
         ],
-        seeStores: "Lihat Jaringan 15+ Cabang FreshMart",
+        seeStores: "Lihat Jaringan {count} Cabang FreshMart",
         formTitle: "Formulir Pengajuan Mitra Pemasok",
         formDesc:
             "Tim pengadaan lokal kami akan menghubungi Anda untuk jadwal kurasi produk.",
@@ -101,14 +102,14 @@ const copy = {
     },
     en: {
         badge: "Company Profile • Since 2004",
-        story: "Starting as a small family grocery in Sleman, Yogyakarta in 2004, FreshMart has grown into a modern supermarket network with 15+ branches across Yogyakarta and Central Java. We combine hygienic cold-chain standards, Halal MUI & BPOM certification, and direct partnerships with 500+ local farmers and small businesses.",
+        story: "Starting as a small family grocery in Sleman, Yogyakarta in 2004, FreshMart has grown into a modern supermarket network with {count} branches across Yogyakarta and Central Java. We combine hygienic cold-chain standards, Halal MUI & BPOM certification, and direct partnerships with 500+ local farmers and small businesses.",
         imgAlt: "Inside a FreshMart Supermarket store",
         cert: "Halal MUI & BPOM Certified",
         stats: [
-            { value: "2004", label: "Year Founded" },
-            { value: 15, suffix: "+", label: "Active Branches" },
-            { value: 500, suffix: "+", label: "Farmers & SMEs" },
-            { value: "04.00", label: "Dawn Harvest Time" },
+            { key: "founded", value: "2004", label: "Year Founded" },
+            { key: "branches", value: 0, label: "Active Branches" },
+            { key: "partners", value: 500, label: "Farmers & SMEs" },
+            { key: "harvest", value: "04.00", label: "Dawn Harvest Time" },
         ],
         qualityBadge: "Quality Management",
         qualityTitle: "From the Slopes of Merapi to Your Table in 6 Hours",
@@ -132,13 +133,13 @@ const copy = {
         partnerBadge: "Empowered Farmers Movement",
         partnerTitle: "Partner With Us as a Local Farm or SME Supplier",
         partnerDesc:
-            "FreshMart welcomes farmer groups, livestock breeders, fishers, and processed-food SMEs in DIY & Central Java with fast cash payment and support for BPOM & Halal MUI certification.",
+            "FreshMart welcomes farmer groups, livestock breeders, fishers, and processed-food SMEs in DIY & Central Java with fast cash payment and support for BPOM & Halal MUI certification. Partner products can reach our {count} FreshMart branches.",
         benefits: [
             "Direct purchasing without middlemen, with fair-price contracts",
             "Training in hygienic packaging and modern retail record-keeping",
-            "Direct distribution access to 15+ FreshMart stores",
+            "Direct distribution access to {count} FreshMart stores",
         ],
-        seeStores: "View the 15+ Branch FreshMart Network",
+        seeStores: "View the {count} Branch FreshMart Network",
         formTitle: "Supplier Partnership Application",
         formDesc:
             "Our local procurement team will contact you to schedule a product review.",
@@ -181,6 +182,9 @@ export function AboutPage({
 }: AboutPageProps) {
     const t = copy[language === "id" ? "id" : "en"];
 
+    // Ganti placeholder {count} dengan jumlah cabang dari database
+    const fill = (s: string) => s.replaceAll("{count}", String(branchesCount));
+
     const [partnerName, setPartnerName] = useState("");
     const [commodity, setCommodity] = useState("");
     const [region, setRegion] = useState("");
@@ -208,11 +212,30 @@ export function AboutPage({
         return next;
     };
 
-    const handleSubmit = (e: FormEvent) => {
+    const SHEET_URL =
+        "https://script.google.com/macros/s/AKfycbw1wrAdmx6oRy5efZ09tbiN-pHUtmR2wisNnYmrnfiqAY323IGYsNizXf5rycYxCxo/exec";
+
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         const nextErrors = validate();
         setErrors(nextErrors);
         if (Object.keys(nextErrors).length > 0) return;
+
+        try {
+            await fetch(SHEET_URL, {
+                method: "POST",
+                mode: "no-cors",
+                body: new URLSearchParams({
+                    nama: partnerName.trim(),
+                    komoditas: commodity.trim(),
+                    daerah: region.trim(),
+                    whatsapp: phone.replace(/[\s-]/g, ""),
+                }),
+            });
+        } catch {
+            onNotify("Gagal mengirim, coba lagi.");
+            return;
+        }
 
         setSubmitted(true);
         onNotify(t.notify(partnerName.trim()));
@@ -226,10 +249,9 @@ export function AboutPage({
         if (errors[key]) setErrors((p) => ({ ...p, [key]: undefined }));
     };
 
+    // Stat cabang diambil dari database, dikenali lewat key (bukan label)
     const stats = t.stats.map((stat) =>
-        stat.label === "Cabang Aktif" || stat.label === "Active Branches"
-            ? { ...stat, value: branchesCount }
-            : stat,
+        stat.key === "branches" ? { ...stat, value: branchesCount } : stat,
     );
 
     useGSAP(
@@ -524,30 +546,23 @@ export function AboutPage({
                                     PT FreshMart Swalayan Nusantara
                                 </h1>
                                 <p className="hero-item text-base text-on-primary/90 leading-relaxed">
-                                    {t.story}
+                                    {fill(t.story)}
                                 </p>
 
                                 <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                                     {stats.map((stat) => (
                                         <div
-                                            key={stat.label}
+                                            key={stat.key}
                                             className="hero-stat rounded-2xl bg-white/12 backdrop-blur-sm border border-white/20 p-4"
                                         >
                                             <dd className="text-2xl font-extrabold tabular-nums">
                                                 {typeof stat.value ===
                                                 "number" ? (
-                                                    <>
-                                                        <span
-                                                            data-count={
-                                                                stat.value
-                                                            }
-                                                        >
-                                                            {stat.value}
-                                                        </span>
-                                                        {"suffix" in stat
-                                                            ? stat.suffix
-                                                            : ""}
-                                                    </>
+                                                    <span
+                                                        data-count={stat.value}
+                                                    >
+                                                        {stat.value}
+                                                    </span>
                                                 ) : (
                                                     stat.value
                                                 )}
@@ -563,7 +578,7 @@ export function AboutPage({
                             <div className="hero-media lg:col-span-5 relative">
                                 <div className="relative h-72 md:h-96 rounded-2xl overflow-hidden border border-white/25 shadow-2xl">
                                     {/* Lapisan foto lebih tinggi dari bingkai agar bisa bergeser */}
-                                    <div className="parallax-img absolute inset-x-0 -top-[10%] h-[120%]">
+                                    <div className="parallax-img absolute inset-x-0 top-[-10%] h-[120%]">
                                         <SafeImage
                                             src={HERO_BANNER_URL}
                                             alt={t.imgAlt}
@@ -656,8 +671,9 @@ export function AboutPage({
                                 {t.partnerTitle}
                             </h2>
                             <p className="text-base text-on-surface-variant leading-relaxed">
-                                {t.partnerDesc}
+                                {fill(t.partnerDesc)}
                             </p>
+
                             <ul className="space-y-3 pt-1">
                                 {t.benefits.map((benefit) => (
                                     <li
@@ -670,7 +686,7 @@ export function AboutPage({
                                                 aria-hidden="true"
                                             />
                                         </span>
-                                        <span>{benefit}</span>
+                                        <span>{fill(benefit)}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -680,7 +696,7 @@ export function AboutPage({
                                     onClick={() => onNavigate("lokasi-toko")}
                                     className={`group inline-flex items-center gap-2 min-h-11 px-5 rounded-xl border border-primary/40 text-sm font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer ${focusRing}`}
                                 >
-                                    {t.seeStores}
+                                    {fill(t.seeStores)}
                                     <ArrowRight
                                         className="w-4 h-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
                                         aria-hidden="true"

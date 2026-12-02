@@ -40,14 +40,26 @@ const reduceMotion = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const TOPICS = [
-    { id: "info", id_: "Informasi Produk & Gerai", en: "Product & Store Information" },
+    {
+        id: "info",
+        id_: "Informasi Produk & Gerai",
+        en: "Product & Store Information",
+    },
     {
         id: "partner",
         id_: "Kerjasama Kemitraan Petani / UMKM",
         en: "Farmer / SME Partnership",
     },
-    { id: "claim", id_: "Klaim Garansi Kesegaran", en: "Freshness Guarantee Claim" },
-    { id: "feedback", id_: "Masukan Layanan Cabang", en: "Branch Service Feedback" },
+    {
+        id: "claim",
+        id_: "Klaim Garansi Kesegaran",
+        en: "Freshness Guarantee Claim",
+    },
+    {
+        id: "feedback",
+        id_: "Masukan Layanan Cabang",
+        en: "Branch Service Feedback",
+    },
 ] as const;
 
 const FAQS = {
@@ -103,7 +115,6 @@ const copy = {
         name: "Nama Lengkap",
         namePh: "Nama Anda",
         email: "Email",
-        optional: "opsional",
         topic: "Topik",
         message: "Pesan",
         messagePh:
@@ -113,6 +124,7 @@ const copy = {
         submit: "Kirim Pesan ke Halo FreshMart",
         errName: "Nama lengkap wajib diisi.",
         errEmail: "Format email belum benar.",
+        errEmailReq: "Email wajib diisi.",
         errMessage: "Pesan wajib diisi.",
         sentTitle: "Pesan Anda Telah Dicatat",
         sentDesc:
@@ -152,6 +164,7 @@ const copy = {
         submit: "Send Message to FreshMart Care",
         errName: "Full name is required.",
         errEmail: "Email format looks incorrect.",
+        errEmailReq: "Email is required.",
         errMessage: "Message is required.",
         sentTitle: "Your Message Has Been Recorded",
         sentDesc:
@@ -235,7 +248,9 @@ export function ContactPage({
 
     const handleListKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
         const items = Array.from(
-            e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'),
+            e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                '[role="option"]',
+            ),
         );
         if (items.length === 0) return;
         const idx = items.indexOf(document.activeElement as HTMLButtonElement);
@@ -265,17 +280,37 @@ export function ContactPage({
     const validate = (): FormErrors => {
         const next: FormErrors = {};
         if (!name.trim()) next.name = t.errName;
-        if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+        if (!email.trim()) next.email = t.errEmailReq;
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
             next.email = t.errEmail;
         if (!message.trim()) next.message = t.errMessage;
         return next;
     };
 
-    const handleSubmit = (e: FormEvent) => {
+    const SHEET_URL =
+        "https://script.google.com/macros/s/AKfycbxo34cS58nWa2P8DZ7wkkOf8lupDY1o5hiPzbvc87E5N6vgyBNuGc_EbAIuVhMLBn_ncA/exec";
+
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         const nextErrors = validate();
         setErrors(nextErrors);
         if (Object.keys(nextErrors).length > 0) return;
+
+        try {
+            await fetch(SHEET_URL, {
+                method: "POST",
+                mode: "no-cors",
+                body: new URLSearchParams({
+                    nama: name.trim(),
+                    email: email.trim(),
+                    topik: topicLabel(currentTopic),
+                    pesan: message.trim(),
+                }),
+            });
+        } catch {
+            onNotify("Gagal mengirim, coba lagi.");
+            return;
+        }
 
         onNotify(t.notify(name.trim(), topicLabel(currentTopic)));
         setSent(true);
@@ -295,7 +330,9 @@ export function ContactPage({
 
             mm.add("(prefers-reduced-motion: no-preference)", () => {
                 // 1) Intro hero
-                const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+                const intro = gsap.timeline({
+                    defaults: { ease: "power3.out" },
+                });
                 intro
                     .from(".hero-item", {
                         y: 32,
@@ -328,26 +365,30 @@ export function ContactPage({
 
                 // 2) Count-up (ubah text node yang sama agar aman bagi React)
                 const counters: { node: ChildNode; end: number }[] = [];
-                gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
-                    const node = el.firstChild;
-                    const end = Number(el.dataset.count);
-                    if (!node || Number.isNaN(end)) return;
-                    counters.push({ node, end });
-                    const state = { value: 0 };
-                    node.nodeValue = "0";
-                    intro.to(
-                        state,
-                        {
-                            value: end,
-                            duration: 1.2,
-                            ease: "power2.out",
-                            onUpdate: () => {
-                                node.nodeValue = String(Math.round(state.value));
+                gsap.utils
+                    .toArray<HTMLElement>("[data-count]")
+                    .forEach((el) => {
+                        const node = el.firstChild;
+                        const end = Number(el.dataset.count);
+                        if (!node || Number.isNaN(end)) return;
+                        counters.push({ node, end });
+                        const state = { value: 0 };
+                        node.nodeValue = "0";
+                        intro.to(
+                            state,
+                            {
+                                value: end,
+                                duration: 1.2,
+                                ease: "power2.out",
+                                onUpdate: () => {
+                                    node.nodeValue = String(
+                                        Math.round(state.value),
+                                    );
+                                },
                             },
-                        },
-                        0.5,
-                    );
-                });
+                            0.5,
+                        );
+                    });
 
                 // 3) Parallax hero
                 const heroScroll = {
@@ -394,7 +435,8 @@ export function ContactPage({
                 });
 
                 // 5) Reveal kartu kontak
-                const reveals = gsap.utils.toArray<HTMLElement>(".channel-card");
+                const reveals =
+                    gsap.utils.toArray<HTMLElement>(".channel-card");
                 gsap.set(reveals, { opacity: 0, y: 40 });
                 ScrollTrigger.batch(reveals, {
                     start: "top 90%",
@@ -485,15 +527,18 @@ export function ContactPage({
                 ease: "power2.out",
                 clearProps: "all",
             });
-            gsap.from(topicListRef.current.querySelectorAll('[role="option"]'), {
-                y: -6,
-                opacity: 0,
-                duration: 0.2,
-                stagger: 0.04,
-                delay: 0.04,
-                ease: "power2.out",
-                clearProps: "all",
-            });
+            gsap.from(
+                topicListRef.current.querySelectorAll('[role="option"]'),
+                {
+                    y: -6,
+                    opacity: 0,
+                    duration: 0.2,
+                    stagger: 0.04,
+                    delay: 0.04,
+                    ease: "power2.out",
+                    clearProps: "all",
+                },
+            );
         },
         { scope: rootRef, dependencies: [topicOpen], revertOnUpdate: true },
     );
@@ -570,11 +615,17 @@ export function ContactPage({
                             <div className="hero-content max-w-2xl space-y-5">
                                 <div className="hero-item flex flex-wrap items-center gap-3">
                                     <span className="inline-flex items-center gap-2 bg-secondary-container text-on-secondary-fixed-variant px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
-                                        <Headset className="w-3.5 h-3.5" aria-hidden="true" />
+                                        <Headset
+                                            className="w-3.5 h-3.5"
+                                            aria-hidden="true"
+                                        />
                                         {t.badge}
                                     </span>
                                     <span className="inline-flex items-center gap-2 bg-white/15 border border-white/25 px-3 py-1.5 rounded-full text-xs font-semibold">
-                                        <span className="relative flex w-2.5 h-2.5" aria-hidden="true">
+                                        <span
+                                            className="relative flex w-2.5 h-2.5"
+                                            aria-hidden="true"
+                                        >
                                             <span className="pulse-dot absolute inset-0 rounded-full bg-emerald-300" />
                                             <span className="relative w-2.5 h-2.5 rounded-full bg-emerald-300" />
                                         </span>
@@ -591,7 +642,10 @@ export function ContactPage({
 
                             <dl className="hero-stats grid grid-cols-3 gap-3 sm:gap-4 lg:min-w-96">
                                 <div className="hero-stat rounded-2xl bg-white/12 backdrop-blur-sm border border-white/20 p-4">
-                                    <dd className="text-3xl font-extrabold tabular-nums" data-count={24}>
+                                    <dd
+                                        className="text-3xl font-extrabold tabular-nums"
+                                        data-count={24}
+                                    >
                                         24
                                     </dd>
                                     <dt className="text-xs text-on-primary/85 mt-1">
@@ -599,7 +653,10 @@ export function ContactPage({
                                     </dt>
                                 </div>
                                 <div className="hero-stat rounded-2xl bg-white/12 backdrop-blur-sm border border-white/20 p-4">
-                                    <dd className="text-3xl font-extrabold tabular-nums" data-count={3}>
+                                    <dd
+                                        className="text-3xl font-extrabold tabular-nums"
+                                        data-count={3}
+                                    >
                                         3
                                     </dd>
                                     <dt className="text-xs text-on-primary/85 mt-1">
@@ -622,7 +679,10 @@ export function ContactPage({
                     <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <article className="channel-card group bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant/30 shadow-sm space-y-3 motion-safe:transition-[box-shadow,border-color,translate] motion-safe:duration-200 hover:shadow-lg hover:border-primary/30 motion-safe:hover:-translate-y-0.5">
                             <div className="w-12 h-12 rounded-xl bg-secondary-container/60 text-primary flex items-center justify-center">
-                                <PhoneCall className="w-6 h-6" aria-hidden="true" />
+                                <PhoneCall
+                                    className="w-6 h-6"
+                                    aria-hidden="true"
+                                />
                             </div>
                             <h2 className="text-base font-bold text-on-surface">
                                 {t.callTitle}
@@ -646,7 +706,10 @@ export function ContactPage({
 
                         <article className="channel-card group bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant/30 shadow-sm space-y-3 motion-safe:transition-[box-shadow,border-color,translate] motion-safe:duration-200 hover:shadow-lg hover:border-primary/30 motion-safe:hover:-translate-y-0.5">
                             <div className="w-12 h-12 rounded-xl bg-[#25D366]/15 text-[#0f766e] flex items-center justify-center">
-                                <MessageCircle className="w-6 h-6" aria-hidden="true" />
+                                <MessageCircle
+                                    className="w-6 h-6"
+                                    aria-hidden="true"
+                                />
                             </div>
                             <h2 className="text-base font-bold text-on-surface">
                                 {t.waTitle}
@@ -681,7 +744,10 @@ export function ContactPage({
                                 cs@freshmart.co.id
                             </a>
                             <p className="flex items-start gap-1.5 text-sm text-on-surface-variant">
-                                <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                                <MapPin
+                                    className="w-4 h-4 shrink-0 mt-0.5"
+                                    aria-hidden="true"
+                                />
                                 Jl. Kaliurang Km 8.5, Sleman, Yogyakarta
                             </p>
                         </article>
@@ -727,7 +793,11 @@ export function ContactPage({
                                     </button>
                                 </div>
                             ) : (
-                                <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                                <form
+                                    onSubmit={handleSubmit}
+                                    noValidate
+                                    className="space-y-5"
+                                >
                                     {/* Nama */}
                                     <div>
                                         <label
@@ -735,7 +805,10 @@ export function ContactPage({
                                             className="block text-sm font-semibold text-on-surface mb-2"
                                         >
                                             {t.name}{" "}
-                                            <span className="text-error" aria-hidden="true">
+                                            <span
+                                                className="text-error"
+                                                aria-hidden="true"
+                                            >
                                                 *
                                             </span>
                                         </label>
@@ -746,7 +819,11 @@ export function ContactPage({
                                             required
                                             aria-required="true"
                                             aria-invalid={!!errors.name}
-                                            aria-describedby={errors.name ? "contact-name-error" : undefined}
+                                            aria-describedby={
+                                                errors.name
+                                                    ? "contact-name-error"
+                                                    : undefined
+                                            }
                                             value={name}
                                             onChange={(e) => {
                                                 setName(e.target.value);
@@ -760,7 +837,11 @@ export function ContactPage({
                                             }`}
                                         />
                                         {errors.name && (
-                                            <p id="contact-name-error" role="alert" className="text-xs text-error mt-1.5">
+                                            <p
+                                                id="contact-name-error"
+                                                role="alert"
+                                                className="text-xs text-error mt-1.5"
+                                            >
                                                 {errors.name}
                                             </p>
                                         )}
@@ -774,16 +855,25 @@ export function ContactPage({
                                                 className="block text-sm font-semibold text-on-surface mb-2"
                                             >
                                                 {t.email}{" "}
-                                                <span className="text-xs font-normal text-on-surface-variant">
-                                                    ({t.optional})
+                                                <span
+                                                    className="text-error"
+                                                    aria-hidden="true"
+                                                >
+                                                    *
                                                 </span>
                                             </label>
                                             <input
                                                 id="contact-email"
                                                 type="email"
+                                                required
+                                                aria-required="true"
                                                 autoComplete="email"
                                                 aria-invalid={!!errors.email}
-                                                aria-describedby={errors.email ? "contact-email-error" : undefined}
+                                                aria-describedby={
+                                                    errors.email
+                                                        ? "contact-email-error"
+                                                        : undefined
+                                                }
                                                 value={email}
                                                 onChange={(e) => {
                                                     setEmail(e.target.value);
@@ -797,14 +887,21 @@ export function ContactPage({
                                                 }`}
                                             />
                                             {errors.email && (
-                                                <p id="contact-email-error" role="alert" className="text-xs text-error mt-1.5">
+                                                <p
+                                                    id="contact-email-error"
+                                                    role="alert"
+                                                    className="text-xs text-error mt-1.5"
+                                                >
                                                     {errors.email}
                                                 </p>
                                             )}
                                         </div>
 
                                         {/* Topik: dropdown kustom dengan pola listbox */}
-                                        <div className="relative" ref={topicWrapRef}>
+                                        <div
+                                            className="relative"
+                                            ref={topicWrapRef}
+                                        >
                                             <span
                                                 id="contact-topic-label"
                                                 className="block text-sm font-semibold text-on-surface mb-2"
@@ -814,7 +911,9 @@ export function ContactPage({
                                             <button
                                                 ref={topicTriggerRef}
                                                 type="button"
-                                                onClick={() => setTopicOpen((p) => !p)}
+                                                onClick={() =>
+                                                    setTopicOpen((p) => !p)
+                                                }
                                                 onKeyDown={(e) => {
                                                     if (e.key === "ArrowDown") {
                                                         e.preventDefault();
@@ -840,7 +939,9 @@ export function ContactPage({
                                                     size={18}
                                                     aria-hidden="true"
                                                     className={`shrink-0 text-on-surface-variant transition-transform duration-200 ${
-                                                        topicOpen ? "rotate-180 text-primary" : ""
+                                                        topicOpen
+                                                            ? "rotate-180 text-primary"
+                                                            : ""
                                                     }`}
                                                 />
                                             </button>
@@ -850,27 +951,46 @@ export function ContactPage({
                                                     ref={topicListRef}
                                                     role="listbox"
                                                     aria-labelledby="contact-topic-label"
-                                                    onKeyDown={handleListKeyDown}
+                                                    onKeyDown={
+                                                        handleListKeyDown
+                                                    }
                                                     className="absolute z-50 top-full left-0 right-0 mt-2 p-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 shadow-2xl"
                                                 >
                                                     {TOPICS.map((item) => {
-                                                        const active = item.id === topicId;
+                                                        const active =
+                                                            item.id === topicId;
                                                         return (
                                                             <button
                                                                 key={item.id}
                                                                 type="button"
                                                                 role="option"
-                                                                aria-selected={active}
-                                                                onClick={() => selectTopic(item.id)}
+                                                                aria-selected={
+                                                                    active
+                                                                }
+                                                                onClick={() =>
+                                                                    selectTopic(
+                                                                        item.id,
+                                                                    )
+                                                                }
                                                                 className={`flex items-center justify-between gap-2 w-full min-h-11 px-3 py-2.5 rounded-lg text-left text-sm transition-colors cursor-pointer ${focusRing} ${
                                                                     active
                                                                         ? "bg-primary/10 text-primary font-semibold"
                                                                         : "text-on-surface hover:bg-surface-container-low"
                                                                 }`}
                                                             >
-                                                                <span>{topicLabel(item)}</span>
+                                                                <span>
+                                                                    {topicLabel(
+                                                                        item,
+                                                                    )}
+                                                                </span>
                                                                 {active && (
-                                                                    <Check size={16} className="text-primary shrink-0" aria-hidden="true" />
+                                                                    <Check
+                                                                        size={
+                                                                            16
+                                                                        }
+                                                                        className="text-primary shrink-0"
+                                                                        aria-hidden="true"
+                                                                    />
                                                                 )}
                                                             </button>
                                                         );
@@ -887,7 +1007,10 @@ export function ContactPage({
                                             className="block text-sm font-semibold text-on-surface mb-2"
                                         >
                                             {t.message}{" "}
-                                            <span className="text-error" aria-hidden="true">
+                                            <span
+                                                className="text-error"
+                                                aria-hidden="true"
+                                            >
                                                 *
                                             </span>
                                         </label>
@@ -898,7 +1021,9 @@ export function ContactPage({
                                             aria-required="true"
                                             aria-invalid={!!errors.message}
                                             aria-describedby={
-                                                errors.message ? "contact-message-error" : "contact-message-hint"
+                                                errors.message
+                                                    ? "contact-message-error"
+                                                    : "contact-message-hint"
                                             }
                                             value={message}
                                             onChange={(e) => {
@@ -913,11 +1038,18 @@ export function ContactPage({
                                             }`}
                                         />
                                         {errors.message ? (
-                                            <p id="contact-message-error" role="alert" className="text-xs text-error mt-1.5">
+                                            <p
+                                                id="contact-message-error"
+                                                role="alert"
+                                                className="text-xs text-error mt-1.5"
+                                            >
                                                 {errors.message}
                                             </p>
                                         ) : (
-                                            <p id="contact-message-hint" className="text-xs text-on-surface-variant mt-1.5">
+                                            <p
+                                                id="contact-message-hint"
+                                                className="text-xs text-on-surface-variant mt-1.5"
+                                            >
                                                 {t.messageHint}
                                             </p>
                                         )}
@@ -961,14 +1093,22 @@ export function ContactPage({
                                                 type="button"
                                                 aria-expanded={isOpen}
                                                 aria-controls={`faq-panel-${idx}`}
-                                                onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                                                onClick={() =>
+                                                    setOpenFaq(
+                                                        isOpen ? -1 : idx,
+                                                    )
+                                                }
                                                 className={`w-full min-h-14 px-5 py-4 flex items-center justify-between gap-4 text-left text-sm font-semibold text-on-surface hover:bg-surface-container-low/50 transition-colors cursor-pointer ${focusRing} focus-visible:-outline-offset-2`}
                                             >
-                                                <span className="leading-relaxed">{item.q}</span>
+                                                <span className="leading-relaxed">
+                                                    {item.q}
+                                                </span>
                                                 <ChevronDown
                                                     aria-hidden="true"
                                                     className={`w-5 h-5 shrink-0 text-primary transition-transform duration-300 ${
-                                                        isOpen ? "rotate-180" : ""
+                                                        isOpen
+                                                            ? "rotate-180"
+                                                            : ""
                                                     }`}
                                                 />
                                             </button>

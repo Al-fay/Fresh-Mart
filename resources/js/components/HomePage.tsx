@@ -20,7 +20,7 @@ import {
     Store,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { COPY, HERO_BANNER_URL } from "../data/freshmartData";
+import { COPY, FOUNDED_YEAR, HERO_BANNER_URL } from "../data/freshmartData";
 import {
     CategoryId,
     CategoryItem,
@@ -45,6 +45,7 @@ type HomeProps = {
     featuredProducts: Product[];
     showcaseProducts: Product[];
     testimonials: Testimonial[];
+    branchesCount: number;
 };
 
 // Daftarkan plugin hanya di browser (aman untuk Inertia SSR)
@@ -63,6 +64,7 @@ const SHOWCASE_FILTERS: ShowcaseFilter[] = [
 ];
 
 // Teks di luar objek COPY (freshmartData) agar halaman ini sepenuhnya dwibahasa
+// {count} akan diganti dengan jumlah cabang dari database
 const h = {
     id: {
         trust: [
@@ -110,7 +112,7 @@ const h = {
         b1Title: "Tumbuh Bersama 500+ Petani & UMKM Lokal",
         b1Desc: "Setiap langkah belanja Anda di gerai FreshMart turut mendukung kesejahteraan keluarga petani di lereng Merapi, Temanggung, dan Kopeng secara berkelanjutan.",
         b1Cta: "Program Kemitraan",
-        b2Badge: "Jaringan 15+ Gerai Swalayan",
+        b2Badge: "Jaringan {count} Gerai Swalayan",
         b2Title: "Temukan Gerai FreshMart Terdekat dari Rumah Anda",
         b2Desc: "Hadir di Yogyakarta, Solo, Magelang, dan Semarang dengan fasilitas lengkap, parkir luas, serta layanan informasi stok via Halo FreshMart.",
         b2Cta: "Lihat Lokasi Cabang",
@@ -166,7 +168,7 @@ const h = {
         b1Title: "Growing Together with 500+ Local Farmers & SMEs",
         b1Desc: "Every purchase at FreshMart supports the welfare of farming families on the slopes of Merapi, in Temanggung, and in Kopeng, sustainably.",
         b1Cta: "Partnership Program",
-        b2Badge: "Network of 15+ Supermarkets",
+        b2Badge: "Network of {count} Supermarkets",
         b2Title: "Find the Nearest FreshMart Store to Your Home",
         b2Desc: "Present in Yogyakarta, Solo, Magelang, and Semarang with complete facilities, ample parking, and stock information via Halo FreshMart.",
         b2Cta: "View Store Locations",
@@ -305,8 +307,13 @@ export function HomePage({
     onSelectProduct,
     onOpenInquiryModal,
 }: HomePageProps) {
-    const { categories, featuredProducts, showcaseProducts, testimonials } =
-        usePage<HomeProps>().props;
+    const {
+        categories,
+        featuredProducts,
+        showcaseProducts,
+        testimonials,
+        branchesCount,
+    } = usePage<HomeProps>().props;
 
     const [activeShowcaseFilter, setActiveShowcaseFilter] =
         useState<ShowcaseFilter>("Semua");
@@ -315,6 +322,9 @@ export function HomePage({
     const t = COPY[language];
     const x = (language === "id" ? h.id : h.en) as typeof h.id;
 
+    // Ganti placeholder {count} dengan jumlah cabang dari database
+    const fill = (s: string) => s.replaceAll("{count}", String(branchesCount));
+
     const filteredShowcaseProducts =
         activeShowcaseFilter === "Semua"
             ? showcaseProducts
@@ -322,9 +332,11 @@ export function HomePage({
                   p.tags.includes(activeShowcaseFilter),
               );
 
+    const yearsServing = new Date().getFullYear() - FOUNDED_YEAR;
+
     const trust = [
-        { Icon: History, n: 20, suffix: "+" },
-        { Icon: Store, n: 15, suffix: "+" },
+        { Icon: History, n: yearsServing, suffix: "+" },
+        { Icon: Store, n: branchesCount, suffix: "" },
         { Icon: Sprout, n: 500, suffix: "+" },
         { Icon: BadgeCheck, n: 100, suffix: "%" },
     ];
@@ -983,7 +995,7 @@ export function HomePage({
                             <div className="slide-right relative overflow-hidden rounded-3xl bg-linear-to-br from-inverse-surface via-inverse-surface/95 to-slate-900 text-surface-container-lowest p-8 md:p-10 flex flex-col justify-between shadow-xl border border-outline/20">
                                 <div className="relative z-10 max-w-md">
                                     <span className="inline-block bg-primary text-on-primary px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
-                                        {x.b2Badge}
+                                        {fill(x.b2Badge)}
                                     </span>
                                     <h3 className="text-2xl md:text-3xl font-bold leading-snug mb-3">
                                         {x.b2Title}
